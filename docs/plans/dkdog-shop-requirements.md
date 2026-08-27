@@ -94,7 +94,7 @@ Stack (fixed, scaffolded): Laravel 12, Inertia v2, React 19 + TypeScript, Tailwi
 | Commerce strategy | Full custom shop, single cutover | User decision 2026-08-28; owns the stack, leaves WP entirely | Phased custom (recommended by AI), headless Woo, frontend-only |
 | Payments | Przelewy24 | Domestic PL standard; first-class BLIK (dominant PL method); one integration covers karty/przelewy | PayU (comparable, chose P24 for docs/ecosystem), Stripe (weaker domestic method coverage/fees) |
 | Product variants | None — each size is a product | Matches actual Woo data (Żwacz 200g vs 500g are separate SKUs); removes an entire abstraction layer | Variant/option system (YAGNI) |
-| Admin | Filament (current major) | Fastest credible PL-shop admin; webcrew has a Filament specialist; avoids hand-rolled CRUD | Laravel Nova (paid), custom Inertia admin (weeks of work) |
+| Admin | Filament v5 (current stable, Aug 2026) | Fastest credible PL-shop admin; webcrew has a Filament specialist; avoids hand-rolled CRUD | Laravel Nova (paid), custom Inertia admin (weeks of work), Filament v4 (fallback if plugin gap) |
 | Cart storage | Session cart (DB-backed), merge on login | Guest checkout is the PL norm; simplest correct model | Cookie-only (fragile), account-required (kills conversion) |
 | Images | spatie/laravel-medialibrary + conversions | Boring standard, Filament integration exists, srcset conversions built in | Hand-rolled storage (reinvents conversions) |
 | Fonts | bunny.net (Crimson Pro, Karla) | Kit convention, EU-hosted (no Google Fonts consent question) | Google Fonts CDN, self-host (later optimization) |
@@ -113,3 +113,4 @@ Stack (fixed, scaffolded): Laravel 12, Inertia v2, React 19 + TypeScript, Tailwi
 | Q4 | WooCommerce admin access (or product CSV export) for the import | Catalog import falls back to manual entry | Client |
 | Q5 | Production hosting target (shared PL host? VPS/Forge?) | Deploy unit assumptions (queue worker, SSR node process) may not fit | Client |
 | Q6 | Cutover window + who flips DNS | Coordination only | Client |
+| Q7 | InPost Geowidget v5 production token (generated in InPost Manager) | Paczkomat point picker can't render in production; sandbox token covers dev | Client |

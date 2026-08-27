@@ -80,6 +80,7 @@
 - [ ] Error: server validation errors render inline at the right fields; focus moves to first error
 - [ ] Empty: untouched submit shows required errors, phone stays optional
 - [ ] Edge: double-click submit disabled while processing; success → reset works
+- [ ] Throttled: 429 → friendly message near submit ("Za dużo prób — spróbuj ponownie za chwilę")
 **Verification:** Playwright: error + success flows pass; axe: 0 violations; screenshots ≈ canvas (with agreed corrections).
 **Planning-time unknowns:** map image is a client asset — placeholder until provided (Deferred).
 
@@ -141,7 +142,7 @@
 - [ ] Happy: fixture of 3 products → 3 rows with prices in grosze, categories mapped, images attached
 - [ ] Idempotent: run twice → no duplicates, updates applied
 - [ ] Error: unreachable API → clear failure message, exit 1, nothing half-written (transaction per product)
-- [ ] Edge: product with sale price → promo_price set; uncategorized → flagged in report
+- [ ] Edge: product with sale price → promo_price set; uncategorized → flagged in report; local products missing from source → reported as orphans, never auto-deleted
 **Verification:** dry-run against live API lists expected counts (needs Q4); test suite green without network.
 **Planning-time unknowns:** Woo credentials (Q4) — Resolve Before running against prod; command ships regardless.
 
@@ -154,6 +155,7 @@
 - `app/Http/Controllers/ShopController.php` — index (filters: segment, category, sort; paginated 24)
 - `resources/js/pages/shop.tsx` — filter tag rows, grid, pagination, empty state
 - `resources/js/components/shop/product-card.tsx` — tone band w/ wave clip, badge, promo strike, hover, "Do koszyka" quick-add (wired in U9; renders link-to-product until then)
+- `resources/js/lib/money.ts` — grosze → "40,00 zł" formatter (the single TS mirror of the PHP accessor)
 - `tests/Feature/ShopPageTest.php`
 **Approach:** Filters as query params (shareable URLs, `preserveState` partial reloads — skill `nav-partial-reloads`); eager-load media; card is the single product-card used by Sklep/Home/similar.
 **Patterns:** paginator props typed per skill `page-props-typing`.
@@ -182,6 +184,7 @@
 - [ ] Empty: no similar → section hidden; single image → no thumb row
 - [ ] Error: inactive/unknown slug → 404
 - [ ] Edge: stock 0 → CTA disabled state per design
+- [ ] Feedback: add to cart → "Dodano do koszyka" flash + header badge increments without full reload
 **Verification:** Playwright: gallery + stepper interactions; axe clean.
 **Planning-time unknowns:** none.
 
@@ -197,13 +200,14 @@
 - `app/Http/Controllers/CartController.php` — store/update/destroy (Inertia redirects)
 - `app/Http/Middleware/HandleInertiaRequests.php` — share `cartCount`
 - `tests/Feature/CartTest.php`, `tests/Unit/CartServiceTest.php`
-**Approach:** Qty clamped to stock (flash message when clamped); totals computed server-side only; free-shipping threshold + method prices from `config/shop.php` (14,90 / 11,90 / free ≥ 149 zł); login event merges session cart into user cart (sum, clamp).
+**Approach:** Cart row referenced by a session-**stored** `cart_id` (survives session-id regeneration at login/logout — never key by session id), `user_id` adopted on auth. Qty clamped to stock (flash message when clamped); totals computed server-side only; free-shipping threshold + method prices from `config/shop.php` (14,90 / 11,90 / free ≥ 149 zł); login event merges session cart into user cart (sum, clamp). Lines whose product went inactive/deleted are dropped at read time with a notice.
 **Patterns:** service as single writer; Ziggy-named endpoints; flash via shared props.
 **Test scenarios:**
 - [ ] Happy: add → count shared prop increments; update/remove correct
 - [ ] Edge: add beyond stock → clamped + message; qty 0 → row removed
 - [ ] Merge: guest cart + login → merged, no dupes, clamped
 - [ ] Empty: totals on empty cart → zeros, shipping null
+- [ ] Stale: product deactivated/deleted while in cart → line dropped, notice shown, totals correct
 **Verification:** tests green; badge updates in browser after add.
 **Planning-time unknowns:** none.
 
@@ -284,7 +288,7 @@
 - [ ] Empty: visiting checkout with empty cart → redirect to Koszyk
 - [ ] Edge: stock vanished between cart and submit → back to Koszyk with clear message, cart adjusted
 **Verification:** Playwright checkout form flow (payment mocked); axe clean.
-**Planning-time unknowns:** geowidget embed API details — Deferred to Phase 6 research (script URL/token).
+**Planning-time unknowns:** resolved (Phase 6): Geowidget v5 = official stylesheet + deferred script from geowidget.inpost.pl, `<inpost-geowidget token language='pl' config='parcelcollect'>` custom element, selection via `onpointselect` event (listener cleaned up on unmount); requires client Geowidget token (Q7) — sandbox token for dev.
 
 ### Unit 14: Przelewy24 integration
 
@@ -292,22 +296,24 @@
 **Requirements trace:** R21, R30
 **Dependencies:** U12, U13
 **Files:**
-- `app/Services/Payments/Przelewy24Client.php` (or thin wrapper over chosen package — Phase 6 decides) — register transaction, verify signature, verify transaction
+- `app/Services/Payments/Przelewy24Client.php` — thin wrapper around `mnastalski/przelewy24-laravel` (register / webhook signature / verify); swappable for a hand-rolled REST client if the package fights us
 - `app/Http/Controllers/PaymentController.php` — `redirect` (init+send to P24), `return` (thank-you/failed by current status), `webhook` (POST, verify sig, idempotent transition pending→paid, then verify-confirm to P24)
 - `config/services.php` + `.env.example` — P24 merchant/pos/CRC/api key, sandbox flag
-- `routes/web.php` — webhook route CSRF-exempt
+- `routes/web.php` + `bootstrap/app.php` — webhook route, CSRF exemption via `validateCsrfTokens(except:)`
 - `resources/js/pages/checkout-success.tsx`, `checkout-failed.tsx` (retry CTA re-inits payment)
 - `app/Mail` hook: on pending→paid dispatch confirmation (U15)
 - `tests/Feature/PaymentWebhookTest.php`
-**Approach:** Return URL never trusts query params — reads order status (webhook may lag: success page shows "przetwarzamy płatność" state when still pending). Webhook: signature check, amount/currency match, replay-safe (already-paid → 200 no-op). Failed/abandoned stays `pending` until release job cancels.
+**Approach:** Return URL never trusts query params — reads order status (webhook may lag: success page shows "przetwarzamy płatność" state when still pending). Webhook: signature check, amount/currency match, replay-safe (already-paid → 200 no-op). Failed/abandoned stays `pending` until release job cancels. P24 registration failure before redirect → order stays `pending`, user lands on failed page with retry (release job still guards). Unknown-order/unknown-session webhook → 400 + log. Anomalies (bad signature, amount mismatch, paid-after-cancel) also notify the admin mailbox — zero silent failures.
 **Patterns:** config-driven sandbox/production; all transitions logged.
 **Test scenarios:**
 - [ ] Happy: valid webhook → paid, stock stays, confirmation queued
 - [ ] Replay: duplicate webhook → no double transition/mail
 - [ ] Tamper: bad signature / wrong amount → 400, status unchanged
-- [ ] Edge: webhook after auto-cancel → flagged for manual review (status `failed` + log alert), not silently paid
+- [ ] Edge: webhook after auto-cancel → flagged for manual review (status `failed` + admin notification), not silently paid
+- [ ] Init failure: P24 register call fails → failed page with retry, order still `pending`
+- [ ] Unit: webhook signature calculation matches P24 documented test vectors
 **Verification:** webhook tests green; sandbox payment end-to-end once Q1 creds exist.
-**Planning-time unknowns:** package vs hand-rolled client — **Resolve in Phase 6 (research)**; sandbox creds (Q1) — Resolve Before integration test, not before coding.
+**Planning-time unknowns:** resolved (Phase 6): package = `mnastalski/przelewy24-laravel` behind our wrapper; sandbox creds (Q1) — Resolve Before integration test, not before coding.
 
 ### Unit 15: Transactional emails
 
@@ -361,7 +367,7 @@
 - [ ] Authz: non-admin → 403 on `/admin`
 - [ ] Edge: price "40,00" ↔ 4000 round-trips exactly
 **Verification:** manual CRUD pass + tests green.
-**Planning-time unknowns:** Filament current major on L12 — confirm in Phase 6 (expected v4).
+**Planning-time unknowns:** resolved (Phase 6): Filament **v5** is current stable (Aug 2026; v4.12 maintained) — install v5; verify medialibrary plugin compatibility at install, drop to v4 only if a required plugin lags.
 
 ### Unit 17b: Admin — operations (Filament)
 
@@ -409,7 +415,8 @@
 **Dependencies:** all
 **Files:**
 - `e2e/` Playwright project: `checkout.spec.ts` (browse→add→checkout→P24 sandbox→admin sees paid order), `contact.spec.ts`, `smoke.spec.ts` (all pages 200 + axe)
-- `docs/plans/dkdog-cutover-checklist.md` — 301 map (Woo URLs → new), DNS steps, mail SPF/DKIM check, sitemap submit, backup, rollback plan
+- `docs/plans/dkdog-cutover-checklist.md` — 301 map (Woo URLs → new), DNS steps, mail SPF/DKIM check, sitemap submit, backup, rollback plan, RODO notes (retention for orders/contact messages, processor list), `queue:failed` empty check
+- `docs/plans/dkdog-deploy-notes.md` — build pipeline (`vite build` + `build:ssr`), SSR node process, queue worker, scheduler, env matrix, HTTPS, backups (hosting target = Q5)
 - error pages `resources/js/pages/error.tsx` (404/500 branded)
 - Lighthouse CI script (budget: perf ≥90 home/sklep/produkt)
 **Test scenarios:**
@@ -431,3 +438,18 @@
 - [x] ≤2 new abstractions per unit (CartService, PlaceOrder action, P24 client are the only real abstractions; one per unit)
 - [x] Every planning-time unknown classified (blockers: none pre-code; P24 package + Filament version + geowidget details → Phase 6; Q1–Q6 client-owned, none block Stage A/B coding)
 - [x] Handoff test: an engineer invents no product behavior — copy, prices, tones, flows, statuses, and error surfaces are all specified
+
+---
+
+## Phase 5–6 review log (2026-08-28)
+
+**CEO review** (scope mode: **HOLD SCOPE**, committed): findings applied — observability added (payment-anomaly admin notifications, `queue:failed` gate in cutover); shadow paths named and tested (stale cart lines, P24 init failure, unknown-order webhook); deployment notes made a deliverable (U19) despite Q5 pending; RODO retention added to cutover.
+
+**Design review** scores: Clarity 8 · Hierarchy 8 · Consistency 8 · Feedback 7→8 (explicit add-to-cart flash) · Error recovery 7→8 (friendly 429 message) · Empty states 8 · Accessibility 8. No dimension left below 7.
+
+**Engineering review**: cart keyed by session-stored `cart_id` (not session id — regeneration would orphan carts); single TS money formatter mirrors the PHP accessor; CSRF exemption located (`bootstrap/app.php`); import never deletes locally (orphan report). Coverage trace: every controller/service/job has a named test.
+
+**Phase 6 research** (targets = lowest-confidence critical sections):
+- Przelewy24: `mnastalski/przelewy24-laravel` (create transaction, webhook signature validation, verify) — github.com/mnastalski/przelewy24-laravel
+- InPost Geowidget v5: official embed (geowidget.inpost.pl JS/CSS, `<inpost-geowidget>` element, `onpointselect`) — dokumentacja-inpost.atlassian.net, geowidget.inpost.pl/docs; token required → Q7
+- Filament: v5 current stable (Aug 2026), v4.12.6 maintained; v4+ requires Laravel ≥11.28 so L12 is fine — filamentphp.com/docs

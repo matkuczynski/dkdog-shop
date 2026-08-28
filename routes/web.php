@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ShopController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -8,11 +10,10 @@ Route::get('/', function () {
     return Inertia::render('home');
 })->name('home');
 
-// Stage B replaces these placeholders with real controllers (see docs/plans/dkdog-shop-plan.md)
-Route::get('/sklep', function () {
-    return Inertia::render('shop');
-})->name('shop');
+Route::get('/sklep', [ShopController::class, 'index'])->name('shop');
+Route::get('/produkt/{product:slug}', [ProductController::class, 'show'])->name('product');
 
+// Stage C replaces this placeholder with the real cart (see docs/plans/dkdog-shop-plan.md)
 Route::get('/koszyk', function () {
     return Inertia::render('cart');
 })->name('cart');

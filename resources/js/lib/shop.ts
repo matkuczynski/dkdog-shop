@@ -1,0 +1,63 @@
+export type Tone = 'rose' | 'slate' | 'sage' | 'powder' | 'terra' | 'ochre';
+
+export interface ShopProduct {
+    id: number;
+    name: string;
+    slug: string;
+    /** grosze */
+    price: number;
+    /** grosze */
+    promoPrice: number | null;
+    tone: Tone;
+    badge: string | null;
+    stock: number;
+    categoryName: string;
+    image: string | null;
+}
+
+/** The single TS mirror of Product::formatGrosze() — keep in sync. */
+export function formatGrosze(grosze: number, withSuffix = true): string {
+    const zl = Math.trunc(grosze / 100);
+    const gr = Math.abs(grosze % 100)
+        .toString()
+        .padStart(2, '0');
+    return `${zl.toLocaleString('pl-PL')},${gr}${withSuffix ? ' zł' : ''}`;
+}
+
+/** "Żwacz Wołowy 500g" → { title: "Żwacz Wołowy", weight: "500 g" } */
+export function splitProductName(name: string): { title: string; weight: string | null } {
+    const match = name.trim().match(/^(.*?)\s+(\d+(?:[.,]\d+)?\s*(?:g|kg|cm))$/i);
+    if (!match) {
+        return { title: name, weight: null };
+    }
+    return { title: match[1], weight: match[2].replace(/(\d)(g|kg|cm)$/i, '$1 $2') };
+}
+
+/** Polish plural for products: 1 produkt / 2 produkty / 5 produktów */
+export function productCountLabel(count: number): string {
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+    if (count === 1) return '1 produkt';
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} produkty`;
+    return `${count} produktów`;
+}
+
+/**
+ * WCAG-safe text/background pairings per tone band.
+ * Light tones carry ink-900 text; slate carries cream; terra bands use terra-600.
+ */
+export const toneBand: Record<Tone, { bg: string; text: string; subtext: string }> = {
+    rose: { bg: 'bg-rose-500 group-hover:bg-rose-600', text: 'text-ink-900', subtext: 'text-ink-900/75' },
+    sage: { bg: 'bg-sage-500 group-hover:bg-sage-600', text: 'text-ink-900', subtext: 'text-ink-900/75' },
+    powder: { bg: 'bg-powder-500 group-hover:bg-powder-600', text: 'text-ink-900', subtext: 'text-ink-900/75' },
+    ochre: { bg: 'bg-ochre-500 group-hover:bg-ochre-600', text: 'text-ink-900', subtext: 'text-ink-900/75' },
+    slate: { bg: 'bg-slate-500 group-hover:bg-slate-600', text: 'text-on-accent', subtext: 'text-on-accent/90' },
+    terra: { bg: 'bg-terra-600 group-hover:bg-[#8f4c34]', text: 'text-on-accent', subtext: 'text-on-accent/90' },
+};
+
+export const toneDot: Record<string, string> = {
+    pies: 'bg-terra-500',
+    kot: 'bg-slate-500',
+    kon: 'bg-ochre-500',
+    czlowiek: 'bg-sage-500',
+};

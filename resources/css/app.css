@@ -112,6 +112,11 @@
     clip-path: ellipse(120% 100% at 50% 0%);
 }
 
+/* Product-card tone band: shallow arch on the top edge */
+@utility clip-wave-band {
+    clip-path: ellipse(130% 100% at 50% 112%);
+}
+
 /*
   The default border color has changed to `currentColor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still

@@ -22,18 +22,7 @@ class ProductController extends Controller
             ->latest('id')
             ->limit(4)
             ->get()
-            ->map(fn (Product $p) => [
-                'id' => $p->id,
-                'name' => $p->name,
-                'slug' => $p->slug,
-                'price' => $p->price,
-                'promoPrice' => $p->promo_price,
-                'tone' => $p->tone->value,
-                'badge' => $p->badge,
-                'stock' => $p->stock,
-                'categoryName' => $p->category->name,
-                'image' => $p->getFirstMediaUrl('gallery', 'card') ?: null,
-            ]);
+            ->map(fn (Product $p) => $p->toCard());
 
         return Inertia::render('product', [
             'product' => [

@@ -9,10 +9,18 @@ export interface ShopProduct {
     /** grosze */
     promoPrice: number | null;
     tone: Tone;
+    meat: string | null;
     badge: string | null;
     stock: number;
     categoryName: string;
     image: string | null;
+}
+
+/** Meats that have a brand line-art icon in public/images/meat/. */
+export const MEAT_ICONS = new Set(['wolowina', 'jagniecina', 'krolik', 'drob', 'kaczka', 'konina', 'ryba', 'wieprzowina', 'wielblad']);
+
+export function meatIconSrc(meat: string | null): string | null {
+    return meat && MEAT_ICONS.has(meat) ? `/images/meat/${meat}.png` : null;
 }
 
 /** The single TS mirror of Product::formatGrosze() — keep in sync. */
@@ -64,6 +72,23 @@ export const toneChip: Record<Tone, string> = {
     slate: 'bg-slate-100',
     terra: 'bg-terra-100',
 };
+
+/** Home kafle band styling per segment (canvas: Pies terra, Kot slate, Koń ochre, Człowiek sage) with AA-safe text. */
+export const segmentBand: Record<string, { bg: string; text: string; subtext: string }> = {
+    pies: { bg: 'bg-terra-600 hover:bg-[#8f4c34]', text: 'text-on-accent', subtext: 'text-on-accent/90' },
+    kot: { bg: 'bg-slate-500 hover:bg-slate-600', text: 'text-on-accent', subtext: 'text-on-accent/90' },
+    kon: { bg: 'bg-ochre-500 hover:bg-ochre-600', text: 'text-ink-900', subtext: 'text-ink-900/75' },
+    czlowiek: { bg: 'bg-sage-500 hover:bg-sage-600', text: 'text-ink-900', subtext: 'text-ink-900/75' },
+};
+
+/** Polish plural for categories: 1 kategoria / 3 kategorie / 6 kategorii */
+export function categoryCountLabel(count: number): string {
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+    if (count === 1) return '1 kategoria';
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} kategorie`;
+    return `${count} kategorii`;
+}
 
 export const toneDot: Record<string, string> = {
     pies: 'bg-terra-500',

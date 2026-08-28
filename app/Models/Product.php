@@ -31,6 +31,29 @@ class Product extends Model implements HasMedia
         return $this->meat ? (config('shop.meats')[$this->meat] ?? null) : null;
     }
 
+    /**
+     * The card payload shared by every product listing (Sklep, Home, similar).
+     * Requires `category` (and ideally `media`) to be eager-loaded.
+     *
+     * @return array<string, mixed>
+     */
+    public function toCard(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'slug' => $this->slug,
+            'price' => $this->price,
+            'promoPrice' => $this->promo_price,
+            'tone' => $this->tone->value,
+            'meat' => $this->meat,
+            'badge' => $this->badge,
+            'stock' => $this->stock,
+            'categoryName' => $this->category->name,
+            'image' => $this->getFirstMediaUrl('gallery', 'card') ?: null,
+        ];
+    }
+
     protected function casts(): array
     {
         return [

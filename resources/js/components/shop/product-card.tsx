@@ -1,19 +1,22 @@
 import { Link } from '@inertiajs/react';
 import { PawPrint } from 'lucide-react';
 
-import { formatGrosze, ShopProduct, splitProductName, toneBand } from '@/lib/shop';
+import { formatGrosze, meatIconSrc, ShopProduct, splitProductName, toneBand } from '@/lib/shop';
 
 export default function ProductCard({ product }: { product: ShopProduct }) {
     const { title, weight } = splitProductName(product.name);
     const band = toneBand[product.tone];
     const onPromo = product.promoPrice !== null;
     const badgeIsPromo = onPromo || product.badge === 'PROMOCJA';
+    const meatIcon = meatIconSrc(product.meat);
 
     return (
         <article className="group border-line bg-paper shadow-card overflow-hidden rounded-[10px] border transition-[box-shadow,transform] duration-200 hover:-translate-y-[3px] hover:shadow-[0_2px_6px_rgba(61,50,35,.09),0_14px_34px_rgba(61,50,35,.12)]">
             <div className="bg-cream-100 relative h-[168px]">
                 {product.image ? (
                     <img src={product.image} alt={product.name} loading="lazy" className="size-full object-cover" />
+                ) : meatIcon ? (
+                    <img src={meatIcon} alt="" loading="lazy" className="size-full object-contain p-6 opacity-90" />
                 ) : (
                     <span className="text-ink-300 grid size-full place-items-center">
                         <PawPrint size={34} strokeWidth={1.2} />

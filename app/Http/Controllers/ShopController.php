@@ -40,18 +40,7 @@ class ShopController extends Controller
             ->when(! in_array($sort, ['cena-rosnaco', 'cena-malejaco'], true), fn ($query) => $query->latest('id'))
             ->paginate(12)
             ->withQueryString()
-            ->through(fn (Product $product) => [
-                'id' => $product->id,
-                'name' => $product->name,
-                'slug' => $product->slug,
-                'price' => $product->price,
-                'promoPrice' => $product->promo_price,
-                'tone' => $product->tone->value,
-                'badge' => $product->badge,
-                'stock' => $product->stock,
-                'categoryName' => $product->category->name,
-                'image' => $product->getFirstMediaUrl('gallery', 'card') ?: null,
-            ]);
+            ->through(fn (Product $product) => $product->toCard());
 
         return Inertia::render('shop', [
             'products' => $products,

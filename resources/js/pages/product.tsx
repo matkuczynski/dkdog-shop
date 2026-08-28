@@ -1,11 +1,11 @@
 import { Head, Link } from '@inertiajs/react';
-import { FlaskConical, Leaf, PawPrint, Truck, Wind } from 'lucide-react';
+import { PawPrint, Truck } from 'lucide-react';
 import { ReactNode, useState } from 'react';
 
 import ProductCard from '@/components/shop/product-card';
 import QtyStepper from '@/components/shop/qty-stepper';
 import ShopLayout from '@/layouts/shop-layout';
-import { formatGrosze, ShopProduct, splitProductName, Tone, toneBand, toneChip } from '@/lib/shop';
+import { formatGrosze, meatIconSrc, ShopProduct, splitProductName, Tone, toneBand, toneChip } from '@/lib/shop';
 
 interface ProductDescription {
     opis?: string | null;
@@ -38,16 +38,11 @@ interface Props {
     similar: ShopProduct[];
 }
 
-const benefits = [
-    { icon: Leaf, label: ['100%', 'Naturalne'] },
-    { icon: Wind, label: ['Suszone', 'Powietrznie'] },
-    { icon: FlaskConical, label: ['Bez', 'Konserwantów'] },
-];
-
 export default function ProductPage({ product, similar }: Props) {
     const [qty, setQty] = useState(1);
     const { title, weight } = splitProductName(product.name);
     const band = toneBand[product.tone];
+    const meatIcon = meatIconSrc(product.meat?.value ?? null);
     const description = product.description ?? {};
     const analytical = description.sklad_analityczny ? Object.entries(description.sklad_analityczny) : [];
     const inStock = product.stock > 0;
@@ -95,6 +90,8 @@ export default function ProductPage({ product, similar }: Props) {
                             <div className="bg-cream-100 h-[clamp(300px,34vw,400px)]">
                                 {product.images.main ? (
                                     <img src={product.images.main} alt={product.name} className="size-full object-cover" />
+                                ) : meatIcon ? (
+                                    <img src={meatIcon} alt="" className="size-full object-contain p-12 opacity-90" />
                                 ) : (
                                     <span className="text-ink-300 grid size-full place-items-center">
                                         <PawPrint size={56} strokeWidth={1.2} />
@@ -225,21 +222,7 @@ export default function ProductPage({ product, similar }: Props) {
                 )}
 
                 <div className="border-line mt-16 border-t pt-10">
-                    <div className="mx-auto grid max-w-[460px] grid-cols-[1fr_1px_1fr_1px_1fr] items-center">
-                        {benefits.map(({ icon: Icon, label }, index) => (
-                            <div key={label.join()} className="contents">
-                                {index > 0 && <span aria-hidden="true" className="bg-line-strong h-11" />}
-                                <div className="text-ink-500 flex flex-col items-center gap-2">
-                                    <Icon size={20} strokeWidth={1.5} />
-                                    <p className="tracking-caps text-center text-[10.5px] leading-[1.7] uppercase">
-                                        {label[0]}
-                                        <br />
-                                        {label[1]}
-                                    </p>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                    <BenefitRow />
                 </div>
             </div>
         </>

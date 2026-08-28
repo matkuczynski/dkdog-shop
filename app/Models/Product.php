@@ -105,17 +105,18 @@ class Product extends Model implements HasMedia
 
     protected function formattedPrice(): Attribute
     {
-        return Attribute::get(fn (): string => self::formatGrosze($this->price));
+        return Attribute::get(fn (): string => self::formatPrice($this->price));
     }
 
     protected function formattedPromoPrice(): Attribute
     {
-        return Attribute::get(fn (): ?string => $this->promo_price === null ? null : self::formatGrosze($this->promo_price));
+        return Attribute::get(fn (): ?string => $this->promo_price === null ? null : self::formatPrice($this->promo_price));
     }
 
-    public static function formatGrosze(int $grosze): string
+    /** Format an amount given in grosze (PLN minor units) as "40,00 zł". */
+    public static function formatPrice(int $amount): string
     {
-        return number_format($grosze / 100, 2, ',', ' ').' zł';
+        return number_format($amount / 100, 2, ',', ' ').' zł';
     }
 
     public function registerMediaCollections(): void

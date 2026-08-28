@@ -13,9 +13,9 @@ class ShopController extends Controller
     public function index(Request $request): Response
     {
         $segment = $request->query('segment');
-        $kategoria = $request->query('kategoria');
-        $mieso = $request->query('mieso');
-        $szukaj = trim((string) $request->query('szukaj', '')) ?: null;
+        $category = $request->query('category');
+        $meat = $request->query('meat');
+        $search = trim((string) $request->query('search', '')) ?: null;
         $sort = $request->query('sort');
 
         $products = Product::query()
@@ -25,12 +25,12 @@ class ShopController extends Controller
                 'category.parent',
                 fn ($q) => $q->where('slug', $segment),
             ))
-            ->when($kategoria, fn ($query) => $query->whereHas(
+            ->when($category, fn ($query) => $query->whereHas(
                 'category',
-                fn ($q) => $q->where('slug', 'like', "%-{$kategoria}"),
+                fn ($q) => $q->where('slug', 'like', "%-{$category}"),
             ))
-            ->when($mieso, fn ($query) => $query->where('meat', $mieso))
-            ->when($szukaj, fn ($query) => $query->search($szukaj))
+            ->when($meat, fn ($query) => $query->where('meat', $meat))
+            ->when($search, fn ($query) => $query->search($search))
             ->when(
                 $sort === 'cena-rosnaco',
                 fn ($query) => $query->orderByRaw('COALESCE(promo_price, price) asc'),
@@ -61,12 +61,12 @@ class ShopController extends Controller
                 ]),
             'filters' => [
                 'segment' => $segment,
-                'kategoria' => $kategoria,
-                'mieso' => $mieso,
-                'szukaj' => $szukaj,
+                'category' => $category,
+                'meat' => $meat,
+                'search' => $search,
                 'sort' => $sort,
             ],
-            'activeMeatLabel' => $mieso ? (config('shop.meats')[$mieso] ?? null) : null,
+            'activeMeatLabel' => $meat ? (config('shop.meats')[$meat] ?? null) : null,
         ]);
     }
 }

@@ -5,7 +5,7 @@ import { ReactNode } from 'react';
 import BenefitRow from '@/components/shop/benefit-row';
 import ProductCard from '@/components/shop/product-card';
 import ShopLayout from '@/layouts/shop-layout';
-import { categoryCountLabel, formatGrosze, meatIconSrc, segmentBand, ShopProduct, splitProductName } from '@/lib/shop';
+import { categoryCountLabel, formatPrice, meatIconSrc, segmentBand, ShopProduct, splitProductName } from '@/lib/shop';
 
 interface Props {
     bestsellers: ShopProduct[];
@@ -119,10 +119,8 @@ export default function Home({ bestsellers, hits, segments, meats }: Props) {
                                             {weight ?? ''}
                                         </span>
                                         <span className="mt-2.5 flex items-baseline gap-2 whitespace-nowrap">
-                                            {hit.promoPrice !== null && <s className="text-[12.5px] opacity-75">{formatGrosze(hit.price, false)}</s>}
-                                            <span className="font-display text-[19px] font-semibold">
-                                                {formatGrosze(hit.promoPrice ?? hit.price)}
-                                            </span>
+                                            {hit.promoPrice !== null && <s className="text-[12.5px] opacity-75">{formatPrice(hit.price, false)}</s>}
+                                            <span className="font-display text-[19px] font-semibold">{formatPrice(hit.promoPrice ?? hit.price)}</span>
                                         </span>
                                     </Link>
                                 );
@@ -183,7 +181,7 @@ export default function Home({ bestsellers, hits, segments, meats }: Props) {
                             {meatTiles.map((meat) => (
                                 <li key={meat.value}>
                                     <Link
-                                        href={route('shop', { mieso: meat.value })}
+                                        href={route('shop', { meat: meat.value })}
                                         className="border-line bg-paper shadow-card flex flex-col items-center gap-2 rounded-2xl border px-2 pt-4 pb-3 transition-[box-shadow,transform] duration-200 hover:-translate-y-[2px] hover:shadow-[0_2px_6px_rgba(61,50,35,.09),0_10px_24px_rgba(61,50,35,.11)]"
                                     >
                                         <img src={meatIconSrc(meat.value)!} alt="" className="h-16 w-16 object-contain sm:h-20 sm:w-20" />

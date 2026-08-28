@@ -85,16 +85,16 @@ class CartTest extends TestCase
 
     public function test_destroy_removes_a_line(): void
     {
-        $zwacz = $this->product();
-        $lapka = $this->product('lapka-kacza-100g');
-        $this->post(route('cart.store'), ['product_id' => $zwacz->id, 'qty' => 1]);
-        $this->post(route('cart.store'), ['product_id' => $lapka->id, 'qty' => 1]);
+        $beefRumen = $this->product();
+        $duckPaw = $this->product('lapka-kacza-100g');
+        $this->post(route('cart.store'), ['product_id' => $beefRumen->id, 'qty' => 1]);
+        $this->post(route('cart.store'), ['product_id' => $duckPaw->id, 'qty' => 1]);
 
-        $this->delete(route('cart.destroy', $zwacz))->assertRedirect();
+        $this->delete(route('cart.destroy', $beefRumen))->assertRedirect();
 
         $this->get(route('cart'))->assertInertia(fn (Assert $page) => $page
             ->has('cart.items', 1)
-            ->where('cart.items.0.product.slug', $lapka->slug));
+            ->where('cart.items.0.product.slug', $duckPaw->slug));
     }
 
     public function test_inactive_products_cannot_be_added_and_stale_lines_are_dropped(): void

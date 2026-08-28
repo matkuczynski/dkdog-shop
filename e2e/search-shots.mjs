@@ -14,7 +14,7 @@ await p.fill('input[role="combobox"]', 'kaczka');
 await p.waitForTimeout(600);
 await p.screenshot({ path: `${OUT}/search-kaczka.png` });
 await p.press('input[role="combobox"]', 'Enter');
-await p.waitForURL('**/sklep?szukaj=kaczka', { timeout: 8000 });
+await p.waitForURL('**/sklep?search=kaczka', { timeout: 8000 });
 await p.waitForLoadState('networkidle');
 await p.screenshot({ path: `${OUT}/search-results-page.png` });
 await c.close();

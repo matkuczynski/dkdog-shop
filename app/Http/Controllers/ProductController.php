@@ -64,6 +64,6 @@ class ProductController extends Controller
             return null;
         }
 
-        return Product::formatGrosze((int) round($product->currentPrice() * 100 / $grams)).' / 100 g';
+        return Product::formatPrice((int) round($product->currentPrice() * 100 / $grams)).' / 100 g';
     }
 }

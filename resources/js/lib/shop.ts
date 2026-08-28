@@ -46,10 +46,10 @@ export function meatIconSrc(meat: string | null): string | null {
     return meat && MEAT_ICONS.has(meat) ? `/images/meat/${meat}.png` : null;
 }
 
-/** The single TS mirror of Product::formatGrosze() — keep in sync. */
-export function formatGrosze(grosze: number, withSuffix = true): string {
-    const zl = Math.trunc(grosze / 100);
-    const gr = Math.abs(grosze % 100)
+/** Formats an amount in grosze (PLN minor units) as "40,00 zł". Mirror of Product::formatPrice() — keep in sync. */
+export function formatPrice(amount: number, withSuffix = true): string {
+    const zl = Math.trunc(amount / 100);
+    const gr = Math.abs(amount % 100)
         .toString()
         .padStart(2, '0');
     return `${zl.toLocaleString('pl-PL')},${gr}${withSuffix ? ' zł' : ''}`;

@@ -22,7 +22,7 @@ page.on('console', (m) => {
 });
 
 // --- Part 1: error sweep across all public pages + interactions ---
-const sweep = ['/', '/sklep', '/sklep?mieso=konina', '/sklep?szukaj=zwacz', '/produkt/zwacz-wolowy-500g', '/produkt/lapka-kacza-100g', '/kontakt', '/koszyk'];
+const sweep = ['/', '/sklep', '/sklep?meat=konina', '/sklep?search=zwacz', '/produkt/zwacz-wolowy-500g', '/produkt/lapka-kacza-100g', '/kontakt', '/koszyk'];
 for (const path of sweep) {
     await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
 }
@@ -41,7 +41,7 @@ await page.getByRole('button', { name: 'Do koszyka' }).first().click();
 await page.waitForSelector('[data-testid="cart-badge"]');
 check('badge shows 2 after adding qty 2', (await badge().textContent()) === '2');
 
-await page.goto(`${BASE}/sklep?szukaj=kacza`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/sklep?search=kacza`, { waitUntil: 'networkidle' });
 await page
     .locator('article', { hasText: 'Łapka Kacza' })
     .filter({ hasText: '100 g' })
@@ -60,10 +60,10 @@ await page.waitForFunction(() => document.body.textContent.includes('98,90 zł')
 check('paczkomat total 98,90', true);
 await page.screenshot({ path: `${OUT}/koszyk-filled.png`, fullPage: true });
 
-const zwaczRow = page.getByTestId('cart-row-zwacz-wolowy-500g');
-await zwaczRow.getByRole('button', { name: 'Zwiększ ilość' }).click(); // 3 szt.
+const beefRumenRow = page.getByTestId('cart-row-zwacz-wolowy-500g');
+await beefRumenRow.getByRole('button', { name: 'Zwiększ ilość' }).click(); // 3 szt.
 await page.waitForFunction(() => document.querySelector('[data-testid="cart-badge"]')?.textContent === '4');
-await zwaczRow.getByRole('button', { name: 'Zwiększ ilość' }).click(); // 4 szt. -> 167 zł -> free shipping
+await beefRumenRow.getByRole('button', { name: 'Zwiększ ilość' }).click(); // 4 szt. -> 167 zł -> free shipping
 await page.waitForFunction(() => document.body.textContent.includes('Masz darmową dostawę'));
 check('free shipping reached at 167,00', (await page.textContent('body')).includes('167,00 zł'));
 check('shipping shows Gratis', (await page.textContent('body')).includes('Gratis'));

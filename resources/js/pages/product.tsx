@@ -7,7 +7,7 @@ import ProductCard from '@/components/shop/product-card';
 import QtyStepper from '@/components/shop/qty-stepper';
 import { useAddToCart } from '@/hooks/use-add-to-cart';
 import ShopLayout from '@/layouts/shop-layout';
-import { formatGrosze, meatIconSrc, ShopProduct, splitProductName, Tone, toneBand, toneChip } from '@/lib/shop';
+import { formatPrice, meatIconSrc, ShopProduct, splitProductName, Tone, toneBand, toneChip } from '@/lib/shop';
 
 interface ProductDescription {
     opis?: string | null;
@@ -77,7 +77,7 @@ export default function ProductPage({ product, similar }: Props) {
                     <Link
                         href={route('shop', {
                             segment: product.category.segment?.slug,
-                            kategoria: product.category.key,
+                            category: product.category.key,
                         })}
                         className="hover:text-ink-900 text-inherit"
                     >
@@ -128,7 +128,7 @@ export default function ProductPage({ product, similar }: Props) {
                             </span>
                             {product.meat && (
                                 <Link
-                                    href={route('shop', { mieso: product.meat.value })}
+                                    href={route('shop', { meat: product.meat.value })}
                                     className={`tracking-caps text-ink-700 hover:text-ink-900 rounded-full px-3.5 py-[5px] text-[10.5px] font-medium uppercase ${toneChip[product.tone]}`}
                                 >
                                     {product.meat.label}
@@ -144,9 +144,9 @@ export default function ProductPage({ product, similar }: Props) {
                         <h1 className="font-display text-ink-900 text-[clamp(32px,4vw,42px)] leading-[1.12] font-semibold">{product.name}</h1>
 
                         <p className="mt-4 mb-1 flex items-baseline gap-3">
-                            {onPromo && <s className="text-ink-500 text-[17px]">{formatGrosze(product.price)}</s>}
+                            {onPromo && <s className="text-ink-500 text-[17px]">{formatPrice(product.price)}</s>}
                             <span className={`font-display text-[32px] font-semibold ${onPromo ? 'text-terra-600' : 'text-ink-900'}`}>
-                                {formatGrosze(onPromo ? product.promoPrice! : product.price)}
+                                {formatPrice(onPromo ? product.promoPrice! : product.price)}
                             </span>
                         </p>
                         <p className="text-ink-500 text-[13.5px]">{[weight, product.pricePer100g, 'zawiera VAT'].filter(Boolean).join(' · ')}</p>

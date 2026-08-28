@@ -2,7 +2,7 @@ import { Link, router } from '@inertiajs/react';
 import { LoaderCircle, PawPrint, Search, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { formatGrosze, meatIconSrc, ShopProduct } from '@/lib/shop';
+import { formatPrice, meatIconSrc, ShopProduct } from '@/lib/shop';
 
 interface SearchOverlayProps {
     open: boolean;
@@ -78,7 +78,7 @@ export default function SearchOverlay({ open, onClose }: SearchOverlayProps) {
     const goToAllResults = useCallback(() => {
         if (trimmed.length < 1) return;
         close();
-        router.get(route('shop'), { szukaj: trimmed });
+        router.get(route('shop'), { search: trimmed });
     }, [trimmed, close]);
 
     if (!open) return null;
@@ -171,14 +171,14 @@ export default function SearchOverlay({ open, onClose }: SearchOverlayProps) {
                                                 <span className="shrink-0 text-right whitespace-nowrap">
                                                     {product.promoPrice !== null ? (
                                                         <>
-                                                            <s className="text-ink-500 mr-1.5 text-[11.5px]">{formatGrosze(product.price, false)}</s>
+                                                            <s className="text-ink-500 mr-1.5 text-[11.5px]">{formatPrice(product.price, false)}</s>
                                                             <span className="font-display text-terra-600 text-[15px] font-semibold">
-                                                                {formatGrosze(product.promoPrice)}
+                                                                {formatPrice(product.promoPrice)}
                                                             </span>
                                                         </>
                                                     ) : (
                                                         <span className="font-display text-ink-900 text-[15px] font-semibold">
-                                                            {formatGrosze(product.price)}
+                                                            {formatPrice(product.price)}
                                                         </span>
                                                     )}
                                                 </span>

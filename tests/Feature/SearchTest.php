@@ -67,11 +67,11 @@ class SearchTest extends TestCase
 
     public function test_shop_page_filters_by_search_term(): void
     {
-        $this->get(route('shop', ['szukaj' => 'szprotka']))
+        $this->get(route('shop', ['search' => 'szprotka']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('shop')
                 ->where('products.total', 2)
-                ->where('filters.szukaj', 'szprotka'));
+                ->where('filters.search', 'szprotka'));
     }
 }

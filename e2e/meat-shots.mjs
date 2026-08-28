@@ -4,7 +4,7 @@ const b = await chromium.launch({ headless: true });
 const p = await (await b.newContext({ viewport: { width: 1280, height: 860 } })).newPage();
 await p.goto('http://127.0.0.1:8010/produkt/sciegno-konia-200g', { waitUntil: 'networkidle' });
 await p.screenshot({ path: `${OUT}/produkt-konina.png` });
-await p.goto('http://127.0.0.1:8010/sklep?mieso=konina', { waitUntil: 'networkidle' });
+await p.goto('http://127.0.0.1:8010/sklep?meat=konina', { waitUntil: 'networkidle' });
 await p.screenshot({ path: `${OUT}/sklep-konina.png` });
 await b.close();
 console.log('ok');

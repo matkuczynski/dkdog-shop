@@ -65,7 +65,7 @@ class DemoProductSeeder extends Seeder
         ['Krewetki 100g', 2200, null, false, 'ryba', 'przysmaki', null],
     ];
 
-    private const ZWACZ_DESCRIPTION = [
+    private const FLAGSHIP_DESCRIPTION = [
         'opis' => 'Żwacze wołowe są nie tylko smaczną przekąską, ale także mogą pełnić istotną rolę w utrzymaniu zdrowia i dobrej kondycji psa. Bogata zawartość białka sprawia, że jest to świetny sposób na zaspokojenie ich naturalnej potrzeby oraz wspieranie zdrowego rozwoju mięśni. Regularnie podawane żwacze mogą pomóc uzupełnić niedobory, przywrócić równowagę w układzie pokarmowym i usprawnić perystaltykę jelit.',
         'sklad' => '100% wołowina',
         'sklad_analityczny' => [
@@ -99,7 +99,7 @@ class DemoProductSeeder extends Seeder
                     'tone' => Tone::forMeat($meat) ?? $fallbackTones[$cat],
                     'meat' => $meat,
                     'badge' => $badge,
-                    'description' => $name === 'Żwacz Wołowy 500g' ? self::ZWACZ_DESCRIPTION : null,
+                    'description' => $name === 'Żwacz Wołowy 500g' ? self::FLAGSHIP_DESCRIPTION : null,
                     'stock' => 25,
                     'is_active' => true,
                     'is_hit' => $isHit,

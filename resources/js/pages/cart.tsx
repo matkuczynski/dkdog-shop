@@ -4,7 +4,7 @@ import { ReactNode } from 'react';
 
 import QtyStepper from '@/components/shop/qty-stepper';
 import ShopLayout from '@/layouts/shop-layout';
-import { CartLine, CartPayload, formatGrosze, meatIconSrc, productCountLabel, splitProductName } from '@/lib/shop';
+import { CartLine, CartPayload, formatPrice, meatIconSrc, productCountLabel, splitProductName } from '@/lib/shop';
 
 interface Props {
     cart: CartPayload;
@@ -43,15 +43,15 @@ function CartRow({ line }: { line: CartLine }) {
                     {(weight || product.meatLabel) && ' · '}
                     {onPromo ? (
                         <>
-                            <s>{formatGrosze(product.price, false)}</s> <span className="text-terra-600">{formatGrosze(line.unitPrice)}/szt.</span>
+                            <s>{formatPrice(product.price, false)}</s> <span className="text-terra-600">{formatPrice(line.unitPrice)}/szt.</span>
                         </>
                     ) : (
-                        <>{formatGrosze(line.unitPrice)}/szt.</>
+                        <>{formatPrice(line.unitPrice)}/szt.</>
                     )}
                 </p>
             </div>
             <QtyStepper size="sm" value={qty} onChange={setQty} min={0} max={maxQty} label={`Ilość: ${product.name}`} />
-            <p className="font-display text-ink-900 w-[84px] text-right text-[19px] font-semibold">{formatGrosze(line.lineTotal)}</p>
+            <p className="font-display text-ink-900 w-[84px] text-right text-[19px] font-semibold">{formatPrice(line.lineTotal)}</p>
             <button
                 type="button"
                 aria-label={`Usuń ${product.name} z koszyka`}
@@ -114,7 +114,7 @@ export default function Cart({ cart, shippingMethods }: Props) {
 
                             <div className="text-ink-500 mb-2 flex justify-between">
                                 <span>Produkty ({cart.count} szt.)</span>
-                                <span>{formatGrosze(cart.subtotal)}</span>
+                                <span>{formatPrice(cart.subtotal)}</span>
                             </div>
 
                             <fieldset className="mb-2">
@@ -132,7 +132,7 @@ export default function Cart({ cart, shippingMethods }: Props) {
                                             />
                                             {method.label}
                                         </span>
-                                        <span>{cart.freeShipping ? 'Gratis' : formatGrosze(method.price)}</span>
+                                        <span>{cart.freeShipping ? 'Gratis' : formatPrice(method.price)}</span>
                                     </label>
                                 ))}
                             </fieldset>
@@ -147,7 +147,7 @@ export default function Cart({ cart, shippingMethods }: Props) {
                                     <p className="text-sage-600 flex items-center gap-2 text-[13px]">
                                         <Truck size={17} strokeWidth={1.5} />
                                         <span>
-                                            Do darmowej dostawy brakuje <strong>{formatGrosze(cart.missingToFree)}</strong>
+                                            Do darmowej dostawy brakuje <strong>{formatPrice(cart.missingToFree)}</strong>
                                         </span>
                                     </p>
                                     <div className="bg-cream-200 mt-2.5 h-1 overflow-hidden rounded-full">
@@ -158,7 +158,7 @@ export default function Cart({ cart, shippingMethods }: Props) {
 
                             <div className="border-line font-display text-ink-900 mt-3.5 flex justify-between border-t pt-3.5 text-[23px] font-semibold">
                                 <span>Razem</span>
-                                <span>{formatGrosze(cart.total)}</span>
+                                <span>{formatPrice(cart.total)}</span>
                             </div>
 
                             {/* Checkout arrives with Unit 13; promo codes with Unit 11. */}
@@ -171,8 +171,8 @@ export default function Cart({ cart, shippingMethods }: Props) {
                                 Do kasy
                             </button>
                             <p className="text-ink-500 mt-3 text-center text-[12px]">
-                                {shippingMethods.map((m) => `${m.label} ${formatGrosze(m.price)}`).join(' · ')} · Darmowa dostawa od{' '}
-                                {formatGrosze(cart.freeShippingThreshold)}
+                                {shippingMethods.map((m) => `${m.label} ${formatPrice(m.price)}`).join(' · ')} · Darmowa dostawa od{' '}
+                                {formatPrice(cart.freeShippingThreshold)}
                             </p>
                         </aside>
                     </div>

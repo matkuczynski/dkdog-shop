@@ -19,7 +19,7 @@ interface Props {
         total: number;
     };
     segments: { name: string; slug: string; children: { name: string; key: string }[] }[];
-    filters: { segment: string | null; kategoria: string | null; mieso: string | null; szukaj: string | null; sort: string | null };
+    filters: { segment: string | null; category: string | null; meat: string | null; search: string | null; sort: string | null };
     activeMeatLabel: string | null;
 }
 
@@ -66,7 +66,7 @@ export default function Shop({ products, segments, filters, activeMeatLabel }: P
                                 key={segment.slug}
                                 type="button"
                                 aria-pressed={active}
-                                onClick={() => visit({ segment: active ? null : segment.slug, kategoria: null })}
+                                onClick={() => visit({ segment: active ? null : segment.slug, category: null })}
                                 className={`${pillBase} ${active ? pillActive : pillIdle}`}
                             >
                                 <span aria-hidden="true" className={`size-2 rounded-full ${toneDot[segment.slug] ?? 'bg-ink-300'}`} />
@@ -79,20 +79,20 @@ export default function Shop({ products, segments, filters, activeMeatLabel }: P
                 <div className="border-line mt-4 flex flex-wrap gap-2 border-t pt-4" role="group" aria-label="Filtruj według kategorii">
                     <button
                         type="button"
-                        aria-pressed={!filters.kategoria}
-                        onClick={() => visit({ kategoria: null })}
-                        className={`${pillBase} ${!filters.kategoria ? pillActive : pillIdle}`}
+                        aria-pressed={!filters.category}
+                        onClick={() => visit({ category: null })}
+                        className={`${pillBase} ${!filters.category ? pillActive : pillIdle}`}
                     >
                         Wszystkie
                     </button>
                     {filterRow.map((child) => {
-                        const active = filters.kategoria === child.key;
+                        const active = filters.category === child.key;
                         return (
                             <button
                                 key={child.key}
                                 type="button"
                                 aria-pressed={active}
-                                onClick={() => visit({ kategoria: active ? null : child.key })}
+                                onClick={() => visit({ category: active ? null : child.key })}
                                 className={`${pillBase} ${active ? pillActive : pillIdle}`}
                             >
                                 {child.name}
@@ -107,7 +107,7 @@ export default function Shop({ products, segments, filters, activeMeatLabel }: P
                         {activeMeatLabel && (
                             <button
                                 type="button"
-                                onClick={() => visit({ mieso: null })}
+                                onClick={() => visit({ meat: null })}
                                 aria-label={`Usuń filtr mięsa: ${activeMeatLabel}`}
                                 className="bg-cream-200 text-ink-700 hover:bg-cream-300 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] transition-colors"
                             >
@@ -117,14 +117,14 @@ export default function Shop({ products, segments, filters, activeMeatLabel }: P
                                 </span>
                             </button>
                         )}
-                        {filters.szukaj && (
+                        {filters.search && (
                             <button
                                 type="button"
-                                onClick={() => visit({ szukaj: null })}
-                                aria-label={`Usuń wyszukiwanie: ${filters.szukaj}`}
+                                onClick={() => visit({ search: null })}
+                                aria-label={`Usuń wyszukiwanie: ${filters.search}`}
                                 className="bg-cream-200 text-ink-700 hover:bg-cream-300 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] transition-colors"
                             >
-                                Szukasz: „{filters.szukaj}”
+                                Szukasz: „{filters.search}”
                                 <span aria-hidden="true" className="text-ink-500">
                                     ✕
                                 </span>

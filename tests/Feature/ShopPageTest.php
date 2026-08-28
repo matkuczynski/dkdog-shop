@@ -34,12 +34,12 @@ class ShopPageTest extends TestCase
 
     public function test_category_filter_narrows_results(): void
     {
-        $this->get(route('shop', ['kategoria' => 'przysmaki']))
+        $this->get(route('shop', ['category' => 'przysmaki']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('shop')
                 ->where('products.total', 7)
-                ->where('filters.kategoria', 'przysmaki'));
+                ->where('filters.category', 'przysmaki'));
     }
 
     public function test_segment_without_products_yields_empty_result(): void
@@ -64,12 +64,12 @@ class ShopPageTest extends TestCase
 
     public function test_meat_filter_narrows_results_and_exposes_label(): void
     {
-        $this->get(route('shop', ['mieso' => 'koza']))
+        $this->get(route('shop', ['meat' => 'koza']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('shop')
                 ->where('products.total', 2)
-                ->where('filters.mieso', 'koza')
+                ->where('filters.meat', 'koza')
                 ->where('activeMeatLabel', 'Koza'));
 
         // Every seeded meat type carries at least two products.

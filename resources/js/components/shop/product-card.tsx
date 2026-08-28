@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import { PawPrint } from 'lucide-react';
 
 import { useAddToCart } from '@/hooks/use-add-to-cart';
-import { formatGrosze, meatIconSrc, ShopProduct, splitProductName, toneBand } from '@/lib/shop';
+import { formatPrice, meatIconSrc, ShopProduct, splitProductName, toneBand } from '@/lib/shop';
 
 export default function ProductCard({ product }: { product: ShopProduct }) {
     const { title, weight } = splitProductName(product.name);
@@ -56,11 +56,11 @@ export default function ProductCard({ product }: { product: ShopProduct }) {
                 <p className="flex min-h-[28px] items-baseline gap-2 whitespace-nowrap">
                     {onPromo ? (
                         <>
-                            <s className="text-ink-500 text-[13px]">{formatGrosze(product.price, false)}</s>
-                            <span className="font-display text-terra-600 text-[20px] font-semibold">{formatGrosze(product.promoPrice!)}</span>
+                            <s className="text-ink-500 text-[13px]">{formatPrice(product.price, false)}</s>
+                            <span className="font-display text-terra-600 text-[20px] font-semibold">{formatPrice(product.promoPrice!)}</span>
                         </>
                     ) : (
-                        <span className="font-display text-ink-900 text-[20px] font-semibold">{formatGrosze(product.price)}</span>
+                        <span className="font-display text-ink-900 text-[20px] font-semibold">{formatPrice(product.price)}</span>
                     )}
                 </p>
                 {product.stock > 0 ? (

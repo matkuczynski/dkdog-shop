@@ -1,0 +1,14 @@
+﻿import { chromium } from 'playwright';
+const OUT = process.argv[2];
+const b = await chromium.launch({ headless: true });
+const p = await (await b.newContext({ viewport: { width: 1280, height: 860 } })).newPage();
+const errors = [];
+p.on('pageerror', (e) => errors.push(String(e)));
+p.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+await p.goto('http://127.0.0.1:8010/', { waitUntil: 'domcontentloaded' });
+await p.waitForTimeout(2500);
+const labels = await p.$$eval('[aria-label]', (els) => els.map((e) => e.tagName + ':' + e.getAttribute('aria-label')));
+const hasHeader = await p.$('header') !== null;
+await p.screenshot({ path: `${OUT}/debug-home.png` });
+console.log(JSON.stringify({ hasHeader, labels, errors }, null, 1));
+await b.close();

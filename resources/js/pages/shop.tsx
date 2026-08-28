@@ -19,7 +19,7 @@ interface Props {
         total: number;
     };
     segments: { name: string; slug: string; children: { name: string; key: string }[] }[];
-    filters: { segment: string | null; kategoria: string | null; mieso: string | null; sort: string | null };
+    filters: { segment: string | null; kategoria: string | null; mieso: string | null; szukaj: string | null; sort: string | null };
     activeMeatLabel: string | null;
 }
 
@@ -112,6 +112,19 @@ export default function Shop({ products, segments, filters, activeMeatLabel }: P
                                 className="bg-cream-200 text-ink-700 hover:bg-cream-300 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] transition-colors"
                             >
                                 Mięso: {activeMeatLabel}
+                                <span aria-hidden="true" className="text-ink-500">
+                                    ✕
+                                </span>
+                            </button>
+                        )}
+                        {filters.szukaj && (
+                            <button
+                                type="button"
+                                onClick={() => visit({ szukaj: null })}
+                                aria-label={`Usuń wyszukiwanie: ${filters.szukaj}`}
+                                className="bg-cream-200 text-ink-700 hover:bg-cream-300 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] transition-colors"
+                            >
+                                Szukasz: „{filters.szukaj}”
                                 <span aria-hidden="true" className="text-ink-500">
                                     ✕
                                 </span>

@@ -1,14 +1,17 @@
 import { Link, usePage } from '@inertiajs/react';
 import { Search, ShoppingCart, User } from 'lucide-react';
+import { useState } from 'react';
 
 import MobileNav from '@/components/shop/mobile-nav';
 import { shopNavItems } from '@/components/shop/nav-items';
+import SearchOverlay from '@/components/shop/search-overlay';
 import { SharedData } from '@/types';
 
 const iconButtonClass = 'grid size-[42px] place-items-center rounded-full text-ink-700 hover:bg-cream-200';
 
 export default function SiteHeader() {
     const { cartCount, url } = { ...usePage<SharedData>().props, url: usePage().url };
+    const [searchOpen, setSearchOpen] = useState(false);
 
     const isActive = (prefix?: string) => (prefix ? url === prefix || url.startsWith(`${prefix}/`) || url.startsWith(`${prefix}?`) : false);
 
@@ -35,9 +38,9 @@ export default function SiteHeader() {
                 </nav>
 
                 <div className="ml-auto flex items-center gap-1.5">
-                    <Link href={route('shop')} aria-label="Szukaj" className={iconButtonClass}>
+                    <button type="button" onClick={() => setSearchOpen(true)} aria-label="Szukaj" className={iconButtonClass}>
                         <Search size={18} strokeWidth={1.5} />
-                    </Link>
+                    </button>
                     <Link href="/login" aria-label="Moje konto" className={`${iconButtonClass} hidden sm:grid`}>
                         <User size={18} strokeWidth={1.5} />
                     </Link>
@@ -57,6 +60,7 @@ export default function SiteHeader() {
                     <MobileNav />
                 </div>
             </div>
+            <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
         </header>
     );
 }

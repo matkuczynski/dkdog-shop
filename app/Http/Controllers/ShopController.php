@@ -15,6 +15,7 @@ class ShopController extends Controller
         $segment = $request->query('segment');
         $kategoria = $request->query('kategoria');
         $mieso = $request->query('mieso');
+        $szukaj = trim((string) $request->query('szukaj', '')) ?: null;
         $sort = $request->query('sort');
 
         $products = Product::query()
@@ -29,6 +30,7 @@ class ShopController extends Controller
                 fn ($q) => $q->where('slug', 'like', "%-{$kategoria}"),
             ))
             ->when($mieso, fn ($query) => $query->where('meat', $mieso))
+            ->when($szukaj, fn ($query) => $query->search($szukaj))
             ->when(
                 $sort === 'cena-rosnaco',
                 fn ($query) => $query->orderByRaw('COALESCE(promo_price, price) asc'),
@@ -61,6 +63,7 @@ class ShopController extends Controller
                 'segment' => $segment,
                 'kategoria' => $kategoria,
                 'mieso' => $mieso,
+                'szukaj' => $szukaj,
                 'sort' => $sort,
             ],
             'activeMeatLabel' => $mieso ? (config('shop.meats')[$mieso] ?? null) : null,

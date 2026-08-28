@@ -3,6 +3,7 @@
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ShopController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -10,6 +11,9 @@ use Inertia\Inertia;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/sklep', [ShopController::class, 'index'])->name('shop');
+Route::get('/szukaj', [SearchController::class, 'suggest'])
+    ->middleware('throttle:60,1')
+    ->name('search.suggest');
 Route::get('/produkt/{product:slug}', [ProductController::class, 'show'])->name('product');
 
 // Stage C replaces this placeholder with the real cart (see docs/plans/dkdog-shop-plan.md)

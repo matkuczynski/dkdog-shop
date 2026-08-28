@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\Tone;
+use Database\Factories\ProductFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\Image\Enums\Fit;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
+
+class Product extends Model implements HasMedia
+{
+    /** @use HasFactory<ProductFactory> */
+    use HasFactory;
+
+    use InteractsWithMedia;
+
+    protected $fillable = [
+        'category_id', 'name', 'slug', 'price', 'promo_price', 'tone',
+        'badge', 'description', 'stock', 'is_active', 'is_hit', 'woo_id',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'description' => 'array',
+            'is_active' => 'boolean',
+            'is_hit' => 'boolean',
+            'tone' => Tone::class,
+        ];
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('is_active', true);
+    }
+
+    public function scopeHit(Builder $query): Builder
+    {
+        return $query->where('is_hit', true);
+    }
+
+    /** Price the customer pays right now, in grosze. */
+    public function currentPrice(): int
+    {
+        return $this->promo_price ?? $this->price;
+    }
+
+    protected function formattedPrice(): Attribute
+    {
+        return Attribute::get(fn (): string => self::formatGrosze($this->price));
+    }
+
+    protected function formattedPromoPrice(): Attribute
+    {
+        return Attribute::get(fn (): ?string => $this->promo_price === null ? null : self::formatGrosze($this->promo_price));
+    }
+
+    public static function formatGrosze(int $grosze): string
+    {
+        return number_format($grosze / 100, 2, ',', ' ').' zł';
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('gallery');
+    }
+
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        $this->addMediaConversion('thumb')->fit(Fit::Crop, 300, 300)->nonQueued();
+        $this->addMediaConversion('card')->fit(Fit::Crop, 600, 600)->nonQueued();
+        $this->addMediaConversion('zoom')->fit(Fit::Contain, 1280, 1280)->nonQueued();
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+}

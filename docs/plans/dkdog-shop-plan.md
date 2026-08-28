@@ -100,7 +100,7 @@
 **Patterns:** FormRequest validation; named routes; Inertia redirect-back with flash (skill `shared-flash-messages`).
 **Test scenarios:**
 - [ ] Happy: valid POST → row created, mail queued to sklep@ for temat=order, biuro@ for temat=b2b
-- [ ] Error: invalid email/missing consent → 422 with field errors; nothing persisted
+- [ ] Error: invalid email/missing consent → redirect back with field errors in the Inertia errors bag; nothing persisted
 - [ ] Honeypot: filled hidden field → 200-style redirect, nothing persisted, no mail
 - [ ] Edge: 6th request in a minute → 429
 **Verification:** `php artisan test --filter=ContactTest` green; manual submit in dev shows row + logged mail.

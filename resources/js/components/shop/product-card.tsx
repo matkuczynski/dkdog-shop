@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { PawPrint } from 'lucide-react';
 
+import { useAddToCart } from '@/hooks/use-add-to-cart';
 import { formatGrosze, meatIconSrc, ShopProduct, splitProductName, toneBand } from '@/lib/shop';
 
 export default function ProductCard({ product }: { product: ShopProduct }) {
@@ -9,6 +10,7 @@ export default function ProductCard({ product }: { product: ShopProduct }) {
     const onPromo = product.promoPrice !== null;
     const badgeIsPromo = onPromo || product.badge === 'PROMOCJA';
     const meatIcon = meatIconSrc(product.meat);
+    const { add, processing, added } = useAddToCart(product.id);
 
     return (
         <article className="group border-line bg-paper shadow-card flex h-full flex-col overflow-hidden rounded-[10px] border transition-[box-shadow,transform] duration-200 hover:-translate-y-[3px] hover:shadow-[0_2px_6px_rgba(61,50,35,.09),0_14px_34px_rgba(61,50,35,.12)]">
@@ -61,13 +63,20 @@ export default function ProductCard({ product }: { product: ShopProduct }) {
                         <span className="font-display text-ink-900 text-[20px] font-semibold">{formatGrosze(product.price)}</span>
                     )}
                 </p>
-                {/* Quick-add posts to the cart from Unit 9 on; until then it deep-links to the product. */}
-                <Link
-                    href={route('product', product.slug)}
-                    className="bg-terra-600 tracking-caps text-on-accent mt-2.5 block w-full rounded-full px-4 py-2.5 text-center text-[11px] font-medium whitespace-nowrap uppercase transition-colors hover:bg-[#8f4c34]"
-                >
-                    Do koszyka
-                </Link>
+                {product.stock > 0 ? (
+                    <button
+                        type="button"
+                        onClick={() => add(1)}
+                        disabled={processing}
+                        className="bg-terra-600 tracking-caps text-on-accent mt-2.5 block w-full rounded-full px-4 py-2.5 text-center text-[11px] font-medium whitespace-nowrap uppercase transition-colors hover:bg-[#8f4c34] disabled:opacity-60"
+                    >
+                        {added ? '✓ Dodano' : 'Do koszyka'}
+                    </button>
+                ) : (
+                    <span className="bg-cream-200 tracking-caps text-ink-500 mt-2.5 block w-full rounded-full px-4 py-2.5 text-center text-[11px] font-medium whitespace-nowrap uppercase">
+                        Niedostępne
+                    </span>
+                )}
             </div>
         </article>
     );

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Cart\CartService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -45,11 +46,12 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
-            // Real count arrives with the cart unit (U9); shared so the header badge has a stable contract.
-            'cartCount' => 0,
+            'cartCount' => fn () => app(CartService::class)->count(),
+            // Lazy closures: flash set inside controllers (e.g. session()->now())
+            // must still reach the page — share() itself runs pre-controller.
             'flash' => [
-                'success' => $request->session()->get('success'),
-                'error' => $request->session()->get('error'),
+                'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
             ],
         ]);
     }

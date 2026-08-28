@@ -12,7 +12,7 @@ const topicOptions = [
     { value: 'other', label: 'Inne' },
 ];
 
-interface ContactFormData {
+type ContactFormData = {
     name: string;
     email: string;
     phone: string;
@@ -20,7 +20,7 @@ interface ContactFormData {
     message: string;
     consent: boolean;
     website: string;
-}
+};
 
 export default function ContactForm() {
     const { flash } = usePage<SharedData>().props;

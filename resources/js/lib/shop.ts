@@ -16,6 +16,29 @@ export interface ShopProduct {
     image: string | null;
 }
 
+export interface CartLine {
+    product: ShopProduct & { meatLabel: string | null };
+    qty: number;
+    /** grosze */
+    unitPrice: number;
+    /** grosze */
+    lineTotal: number;
+}
+
+export interface CartPayload {
+    items: CartLine[];
+    count: number;
+    subtotal: number;
+    shippingMethod: string;
+    shippingCost: number;
+    freeShipping: boolean;
+    freeShippingThreshold: number;
+    missingToFree: number;
+    progressPct: number;
+    total: number;
+    dropped: string[];
+}
+
 /** Meats that have a brand line-art icon in public/images/meat/. */
 export const MEAT_ICONS = new Set(['wolowina', 'jagniecina', 'krolik', 'drob', 'kaczka', 'konina', 'ryba', 'wieprzowina', 'wielblad']);
 

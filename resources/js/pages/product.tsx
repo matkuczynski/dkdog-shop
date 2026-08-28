@@ -2,8 +2,10 @@ import { Head, Link } from '@inertiajs/react';
 import { PawPrint, Truck } from 'lucide-react';
 import { ReactNode, useState } from 'react';
 
+import BenefitRow from '@/components/shop/benefit-row';
 import ProductCard from '@/components/shop/product-card';
 import QtyStepper from '@/components/shop/qty-stepper';
+import { useAddToCart } from '@/hooks/use-add-to-cart';
 import ShopLayout from '@/layouts/shop-layout';
 import { formatGrosze, meatIconSrc, ShopProduct, splitProductName, Tone, toneBand, toneChip } from '@/lib/shop';
 
@@ -40,6 +42,7 @@ interface Props {
 
 export default function ProductPage({ product, similar }: Props) {
     const [qty, setQty] = useState(1);
+    const { add, processing, added } = useAddToCart(product.id);
     const { title, weight } = splitProductName(product.name);
     const band = toneBand[product.tone];
     const meatIcon = meatIconSrc(product.meat?.value ?? null);
@@ -152,14 +155,13 @@ export default function ProductPage({ product, similar }: Props) {
 
                         <div className="mt-7 flex flex-wrap items-center gap-3.5">
                             <QtyStepper value={qty} onChange={setQty} max={Math.max(1, product.stock)} />
-                            {/* Wired to the cart endpoint in Unit 9. */}
                             <button
                                 type="button"
-                                disabled
-                                title="Koszyk będzie dostępny wkrótce"
-                                className="bg-terra-600 tracking-caps text-on-accent inline-flex items-center gap-2 rounded-full px-[34px] py-[15px] text-[13px] font-medium uppercase opacity-60"
+                                onClick={() => add(qty)}
+                                disabled={processing || !inStock}
+                                className="bg-terra-600 tracking-caps text-on-accent disabled:hover:bg-terra-600 inline-flex items-center gap-2 rounded-full px-[34px] py-[15px] text-[13px] font-medium uppercase transition-colors hover:bg-[#8f4c34] disabled:opacity-60"
                             >
-                                {inStock ? 'Do koszyka' : 'Brak w magazynie'}
+                                {!inStock ? 'Brak w magazynie' : processing ? 'Dodawanie…' : added ? 'Dodano ✓' : 'Do koszyka'}
                             </button>
                         </div>
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
@@ -16,10 +17,11 @@ Route::get('/szukaj', [SearchController::class, 'suggest'])
     ->name('search.suggest');
 Route::get('/produkt/{product:slug}', [ProductController::class, 'show'])->name('product');
 
-// Stage C replaces this placeholder with the real cart (see docs/plans/dkdog-shop-plan.md)
-Route::get('/koszyk', function () {
-    return Inertia::render('cart');
-})->name('cart');
+Route::get('/koszyk', [CartController::class, 'show'])->name('cart');
+Route::post('/koszyk', [CartController::class, 'store'])->name('cart.store');
+Route::patch('/koszyk/dostawa', [CartController::class, 'shipping'])->name('cart.shipping');
+Route::patch('/koszyk/{product:slug}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/koszyk/{product:slug}', [CartController::class, 'destroy'])->name('cart.destroy');
 
 Route::get('/kontakt', [ContactController::class, 'show'])->name('contact');
 Route::post('/kontakt', [ContactController::class, 'store'])

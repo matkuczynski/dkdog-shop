@@ -50,6 +50,7 @@ export default function SiteHeader() {
                         </Link>
                         {cartCount > 0 && (
                             <span
+                                data-testid="cart-badge"
                                 aria-hidden="true"
                                 className="bg-terra-600 text-on-accent pointer-events-none absolute -top-px -right-px grid h-[17px] min-w-[17px] place-items-center rounded-full px-1 text-[10.5px] font-semibold"
                             >

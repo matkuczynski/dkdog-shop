@@ -111,13 +111,14 @@ export default function Home({ bestsellers, hits, segments, meats }: Props) {
                                     <Link
                                         key={hit.id}
                                         href={route('product', hit.slug)}
-                                        className="border-on-accent/20 bg-on-accent/10 hover:bg-on-accent/20 block rounded-[10px] border px-4.5 py-4 transition-colors"
+                                        className="border-on-accent/20 bg-on-accent/10 hover:bg-on-accent/20 flex h-full flex-col rounded-[10px] border px-4.5 py-4 transition-colors"
                                     >
-                                        <span className="font-display block text-[18px] leading-snug font-semibold">{title}</span>
-                                        {weight && (
-                                            <span className="tracking-caps mt-0.5 mb-2.5 block text-[9.5px] uppercase opacity-75">{weight}</span>
-                                        )}
-                                        <span className="flex items-baseline gap-2">
+                                        {/* Two-line name slot keeps prices aligned across the row. */}
+                                        <span className="font-display line-clamp-2 min-h-[50px] text-[18px] leading-snug font-semibold">{title}</span>
+                                        <span className="tracking-caps mt-0.5 block min-h-[14px] text-[9.5px] uppercase opacity-75">
+                                            {weight ?? ''}
+                                        </span>
+                                        <span className="mt-2.5 flex items-baseline gap-2 whitespace-nowrap">
                                             {hit.promoPrice !== null && <s className="text-[12.5px] opacity-75">{formatGrosze(hit.price, false)}</s>}
                                             <span className="font-display text-[19px] font-semibold">
                                                 {formatGrosze(hit.promoPrice ?? hit.price)}

@@ -117,7 +117,7 @@
 - `app/Models/Category.php`, `app/Models/Product.php` (medialibrary `InteractsWithMedia`, conversions thumb 300 / card 600 / zoom 1280; `scopeActive`, `scopeHit`; accessor `formatted_price` "40,00 zł")
 - `database/factories/ProductFactory.php`, `CategoryFactory.php`
 - `database/seeders/CategorySeeder.php` (fixed tree from copy doc), `DemoProductSeeder.php` (the 15 real products/prices from `copy-dkdog.md` for dev)
-**Approach:** Money as integer grosze end-to-end (format only at the edge). Tone map per build notes (Gryzaki rose, Przysmaki terra, Karma sucha ochre, Karma mokra powder, Suplementy sage, Akcesoria slate). Install `spatie/laravel-medialibrary` here.
+**Approach:** Money as integer grosze end-to-end (format only at the edge). Tone is driven by **meat type** per the actual canvas card colors (`Tone::forMeat()`: wołowina/wieprzowina rose, jagnięcina/koza slate, królik/dziczyzna sage, ryba powder, wielbłąd/konina terra, drób/kaczka ochre); subcategory map is only the fallback for meatless products. (Supersedes the build-notes' subcategory-based tone guess.) Install `spatie/laravel-medialibrary` here.
 **Patterns:** kit migration style; enum casts; factories for every model (webcrew/database norms).
 **Test scenarios:**
 - [ ] Happy: factory product with media renders conversions

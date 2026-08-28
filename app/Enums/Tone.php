@@ -14,4 +14,23 @@ enum Tone: string
     case Powder = 'powder';
     case Terra = 'terra';
     case Ochre = 'ochre';
+
+    /**
+     * Canvas-verified meat → tone mapping (Sklep.dc.html colors each card
+     * band by meat type): wołowina rose, jagnięcina slate, królik sage,
+     * ryba powder, wielbłąd terra, drób ochre. Remaining meats join the
+     * closest family so the six-tone palette covers all eleven types.
+     */
+    public static function forMeat(?string $meat): ?self
+    {
+        return match ($meat) {
+            'wolowina', 'wieprzowina' => self::Rose,
+            'jagniecina', 'koza' => self::Slate,
+            'krolik', 'dziczyzna' => self::Sage,
+            'ryba' => self::Powder,
+            'wielblad', 'konina' => self::Terra,
+            'drob', 'kaczka' => self::Ochre,
+            default => null,
+        };
+    }
 }

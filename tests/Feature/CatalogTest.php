@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Tone;
 use App\Models\Category;
 use App\Models\Product;
 use Database\Seeders\CategorySeeder;
@@ -68,6 +69,33 @@ class CatalogTest extends TestCase
         $flagship = Product::query()->where('slug', 'zwacz-wolowy-500g')->firstOrFail();
         $this->assertSame('65,00', $flagship->description['sklad_analityczny']['Białko']);
         $this->assertSame(9, Product::query()->hit()->count());
+    }
+
+    public function test_band_tone_follows_meat_per_canvas(): void
+    {
+        $this->seed(CategorySeeder::class);
+        $this->seed(DemoProductSeeder::class);
+
+        // The six pairings visible in the Sklep canvas cards.
+        $canvasPairs = [
+            'zwacz-wolowy-500g' => Tone::Rose,
+            'zwacz-jagniecy-500g' => Tone::Slate,
+            'ucho-krolika-z-sierscia-500g' => Tone::Sage,
+            'szprotka-suszona-200g' => Tone::Powder,
+            'skora-wielblada-200g' => Tone::Terra,
+            'lapka-kurza-200g' => Tone::Ochre,
+        ];
+
+        foreach ($canvasPairs as $slug => $tone) {
+            $this->assertSame($tone, Product::query()->where('slug', $slug)->firstOrFail()->tone, $slug);
+        }
+
+        // Every meat resolves to a tone; every seeded product got its meat tone.
+        foreach (array_keys(config('shop.meats')) as $meat) {
+            $this->assertNotNull(Tone::forMeat($meat), $meat);
+        }
+        $this->assertSame(0, Product::query()->whereNotNull('meat')->get()
+            ->filter(fn (Product $p) => $p->tone !== Tone::forMeat($p->meat))->count());
     }
 
     public function test_gallery_media_generates_conversions(): void

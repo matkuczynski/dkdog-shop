@@ -117,6 +117,14 @@
     clip-path: ellipse(130% 100% at 50% 112%);
 }
 
+/* Carousel scroller: scrollbar out of sight, content still scrollable */
+@utility scrollbar-hidden {
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
 /*
   The default border color has changed to `currentColor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still

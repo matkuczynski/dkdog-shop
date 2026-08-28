@@ -1,0 +1,17 @@
+﻿import { chromium } from 'playwright';
+const OUT = process.argv[2];
+const b = await chromium.launch({ headless: true });
+const p = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+await p.goto('http://127.0.0.1:8010/#hit', { waitUntil: 'networkidle' });
+await p.waitForTimeout(600);
+const band = p.locator('#hit');
+await band.screenshot({ path: `${OUT}/carousel-start.png` });
+await p.click('button[aria-label="Przewiń w prawo"]');
+await p.waitForTimeout(700);
+await band.screenshot({ path: `${OUT}/carousel-scrolled.png` });
+const m = await (await b.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true })).newPage();
+await m.goto('http://127.0.0.1:8010/#hit', { waitUntil: 'networkidle' });
+await m.waitForTimeout(600);
+await m.locator('#hit').screenshot({ path: `${OUT}/carousel-mobile.png` });
+await b.close();
+console.log('ok');

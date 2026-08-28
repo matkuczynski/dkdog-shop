@@ -4,8 +4,9 @@ import { ReactNode } from 'react';
 
 import BenefitRow from '@/components/shop/benefit-row';
 import ProductCard from '@/components/shop/product-card';
+import ProductCarousel from '@/components/shop/product-carousel';
 import ShopLayout from '@/layouts/shop-layout';
-import { categoryCountLabel, formatPrice, meatIconSrc, segmentBand, ShopProduct, splitProductName } from '@/lib/shop';
+import { categoryCountLabel, meatIconSrc, segmentBand, ShopProduct } from '@/lib/shop';
 
 interface Props {
     bestsellers: ShopProduct[];
@@ -104,28 +105,7 @@ export default function Home({ bestsellers, hits, segments, meats }: Props) {
                                 Zobacz wszystkie →
                             </Link>
                         </div>
-                        <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3.5">
-                            {hits.map((hit) => {
-                                const { title, weight } = splitProductName(hit.name);
-                                return (
-                                    <Link
-                                        key={hit.id}
-                                        href={route('product', hit.slug)}
-                                        className="border-on-accent/20 bg-on-accent/10 hover:bg-on-accent/20 flex h-full flex-col rounded-[10px] border px-4.5 py-4 transition-colors"
-                                    >
-                                        {/* Two-line name slot keeps prices aligned across the row. */}
-                                        <span className="font-display line-clamp-2 min-h-[50px] text-[18px] leading-snug font-semibold">{title}</span>
-                                        <span className="tracking-caps mt-0.5 block min-h-[14px] text-[9.5px] uppercase opacity-75">
-                                            {weight ?? ''}
-                                        </span>
-                                        <span className="mt-2.5 flex items-baseline gap-2 whitespace-nowrap">
-                                            {hit.promoPrice !== null && <s className="text-[12.5px] opacity-75">{formatPrice(hit.price, false)}</s>}
-                                            <span className="font-display text-[19px] font-semibold">{formatPrice(hit.promoPrice ?? hit.price)}</span>
-                                        </span>
-                                    </Link>
-                                );
-                            })}
-                        </div>
+                        <ProductCarousel products={hits} ariaLabel="Hit tygodnia — przewijana lista produktów" testId="hit-carousel" />
                     </div>
                 </section>
             )}

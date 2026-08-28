@@ -32,6 +32,17 @@ await page.fill('input[role="combobox"]', 'k');
 await page.waitForSelector('#search-results li');
 await page.keyboard.press('Escape');
 
+// Hit tygodnia carousel: slides render, next arrow scrolls, prev appears.
+const carousel = page.getByTestId('hit-carousel');
+check('hit carousel renders 9 slides', (await carousel.locator('li').count()) === 9);
+check('carousel starts at the left edge', (await carousel.evaluate((el) => el.scrollLeft)) === 0);
+check('prev arrow hidden at start', (await page.locator('button[aria-label="Przewiń w lewo"]').count()) === 0);
+await page.click('button[aria-label="Przewiń w prawo"]');
+await page.waitForFunction(() => document.querySelector('[data-testid="hit-carousel"]').scrollLeft > 100);
+check('next arrow scrolls the carousel', true);
+await page.waitForSelector('button[aria-label="Przewiń w lewo"]');
+check('prev arrow appears after scrolling', true);
+
 // --- Part 2: the add-to-cart journey ---
 const badge = () => page.getByTestId('cart-badge');
 

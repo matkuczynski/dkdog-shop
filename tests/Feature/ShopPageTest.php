@@ -28,7 +28,7 @@ class ShopPageTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('shop')
                 ->has('products.data', 12)
-                ->where('products.total', 18)
+                ->where('products.total', 38)
                 ->has('segments', 4));
     }
 
@@ -38,7 +38,7 @@ class ShopPageTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('shop')
-                ->where('products.total', 6)
+                ->where('products.total', 7)
                 ->where('filters.kategoria', 'przysmaki'));
     }
 
@@ -54,12 +54,32 @@ class ShopPageTest extends TestCase
 
     public function test_price_sort_uses_current_price(): void
     {
-        // Cheapest current price in the seed: Łapka Kurza 200g promo 8,00 zł.
+        // Cheapest current price in the seed: Łapka Kacza 100g at 7,00 zł.
         $this->get(route('shop', ['sort' => 'cena-rosnaco']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('shop')
-                ->where('products.data.0.name', 'Łapka Kurza 200g'));
+                ->where('products.data.0.name', 'Łapka Kacza 100g'));
+    }
+
+    public function test_meat_filter_narrows_results_and_exposes_label(): void
+    {
+        $this->get(route('shop', ['mieso' => 'koza']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('shop')
+                ->where('products.total', 2)
+                ->where('filters.mieso', 'koza')
+                ->where('activeMeatLabel', 'Koza'));
+
+        // Every seeded meat type carries at least two products.
+        foreach (array_keys(config('shop.meats')) as $meat) {
+            $this->assertGreaterThanOrEqual(
+                2,
+                Product::query()->where('meat', $meat)->count(),
+                "Meat type [{$meat}] has fewer than 2 products",
+            );
+        }
     }
 
     public function test_inactive_products_are_hidden(): void
@@ -68,6 +88,6 @@ class ShopPageTest extends TestCase
 
         $this->get(route('shop'))
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->where('products.total', 17));
+            ->assertInertia(fn (Assert $page) => $page->where('products.total', 37));
     }
 }

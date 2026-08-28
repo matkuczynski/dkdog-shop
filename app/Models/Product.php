@@ -22,9 +22,14 @@ class Product extends Model implements HasMedia
     use InteractsWithMedia;
 
     protected $fillable = [
-        'category_id', 'name', 'slug', 'price', 'promo_price', 'tone',
+        'category_id', 'name', 'slug', 'price', 'promo_price', 'tone', 'meat',
         'badge', 'description', 'stock', 'is_active', 'is_hit', 'woo_id',
     ];
+
+    public function meatLabel(): ?string
+    {
+        return $this->meat ? (config('shop.meats')[$this->meat] ?? null) : null;
+    }
 
     protected function casts(): array
     {

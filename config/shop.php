@@ -37,4 +37,29 @@ return [
         'paczkomat' => ['label' => 'Paczkomat InPost', 'price' => 1190],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Meat Types ("wg rodzaju mięsa")
+    |--------------------------------------------------------------------------
+    |
+    | Slug => label, mirroring the live site's meat taxonomy. The live shop
+    | groups koza + wielbłąd as "Inne (koza, wielbłąd...)" — we keep them
+    | separate for clearer filtering; the Woo import maps them back.
+    |
+    */
+
+    'meats' => [
+        'wolowina' => 'Wołowina',
+        'jagniecina' => 'Jagnięcina',
+        'krolik' => 'Królik',
+        'drob' => 'Drób',
+        'kaczka' => 'Kaczka',
+        'konina' => 'Konina',
+        'dziczyzna' => 'Dziczyzna',
+        'wieprzowina' => 'Wieprzowina',
+        'ryba' => 'Ryba',
+        'koza' => 'Koza',
+        'wielblad' => 'Wielbłąd',
+    ],
+
 ];

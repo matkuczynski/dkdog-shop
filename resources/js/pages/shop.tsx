@@ -19,14 +19,15 @@ interface Props {
         total: number;
     };
     segments: { name: string; slug: string; children: { name: string; key: string }[] }[];
-    filters: { segment: string | null; kategoria: string | null; sort: string | null };
+    filters: { segment: string | null; kategoria: string | null; mieso: string | null; sort: string | null };
+    activeMeatLabel: string | null;
 }
 
 const pillBase = 'inline-flex items-center gap-2 rounded-full border px-4 py-[7px] text-[13px] transition-colors';
 const pillActive = 'border-ink-900 bg-ink-900 text-cream-50';
 const pillIdle = 'border-line text-ink-700 hover:border-line-strong';
 
-export default function Shop({ products, segments, filters }: Props) {
+export default function Shop({ products, segments, filters, activeMeatLabel }: Props) {
     const activeSegment = segments.find((s) => s.slug === filters.segment) ?? null;
     const filterRow = (activeSegment ?? segments.find((s) => s.slug === 'pies') ?? segments[0])?.children ?? [];
 
@@ -101,7 +102,22 @@ export default function Shop({ products, segments, filters }: Props) {
                 </div>
 
                 <div className="border-line mt-5 mb-6 flex flex-wrap items-center justify-between gap-3 border-b pb-4">
-                    <p className="text-ink-500 text-[13.5px]">{productCountLabel(products.total)}</p>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <p className="text-ink-500 text-[13.5px]">{productCountLabel(products.total)}</p>
+                        {activeMeatLabel && (
+                            <button
+                                type="button"
+                                onClick={() => visit({ mieso: null })}
+                                aria-label={`Usuń filtr mięsa: ${activeMeatLabel}`}
+                                className="bg-cream-200 text-ink-700 hover:bg-cream-300 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] transition-colors"
+                            >
+                                Mięso: {activeMeatLabel}
+                                <span aria-hidden="true" className="text-ink-500">
+                                    ✕
+                                </span>
+                            </button>
+                        )}
+                    </div>
                     <label className="text-ink-700 relative inline-flex items-center gap-2 text-[13.5px]">
                         <span className="sr-only">Sortowanie</span>
                         <select

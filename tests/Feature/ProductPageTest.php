@@ -30,6 +30,7 @@ class ProductPageTest extends TestCase
                 ->where('product.name', 'Żwacz Wołowy 500g')
                 ->where('product.pricePer100g', '8,00 zł / 100 g')
                 ->where('product.description.sklad', '100% wołowina')
+                ->where('product.meat.label', 'Wołowina')
                 ->where('product.category.segment.slug', 'pies'));
     }
 

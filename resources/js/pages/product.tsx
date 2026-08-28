@@ -5,7 +5,7 @@ import { ReactNode, useState } from 'react';
 import ProductCard from '@/components/shop/product-card';
 import QtyStepper from '@/components/shop/qty-stepper';
 import ShopLayout from '@/layouts/shop-layout';
-import { formatGrosze, ShopProduct, splitProductName, Tone, toneBand } from '@/lib/shop';
+import { formatGrosze, ShopProduct, splitProductName, Tone, toneBand, toneChip } from '@/lib/shop';
 
 interface ProductDescription {
     opis?: string | null;
@@ -27,6 +27,7 @@ interface Props {
         stock: number;
         description: ProductDescription | null;
         pricePer100g: string | null;
+        meat: { value: string; label: string } | null;
         category: {
             name: string;
             key: string;
@@ -125,6 +126,14 @@ export default function ProductPage({ product, similar }: Props) {
                             <span className="bg-cream-200 tracking-caps text-ink-700 rounded-full px-3.5 py-[5px] text-[10.5px] font-medium uppercase">
                                 {product.category.name}
                             </span>
+                            {product.meat && (
+                                <Link
+                                    href={route('shop', { mieso: product.meat.value })}
+                                    className={`tracking-caps text-ink-700 hover:text-ink-900 rounded-full px-3.5 py-[5px] text-[10.5px] font-medium uppercase ${toneChip[product.tone]}`}
+                                >
+                                    {product.meat.label}
+                                </Link>
+                            )}
                             {product.badge && (
                                 <span className="bg-ink-900 tracking-caps text-cream-50 rounded-full px-3.5 py-[5px] text-[10.5px] font-medium uppercase">
                                     {product.badge}

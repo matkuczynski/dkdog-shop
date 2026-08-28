@@ -63,7 +63,7 @@ class CatalogTest extends TestCase
 
         $this->assertSame(4, Category::query()->segments()->count());
         $this->assertSame(17, Category::query()->whereNotNull('parent_id')->count());
-        $this->assertSame(18, Product::query()->count());
+        $this->assertSame(38, Product::query()->count());
 
         $flagship = Product::query()->where('slug', 'zwacz-wolowy-500g')->firstOrFail();
         $this->assertSame('65,00', $flagship->description['sklad_analityczny']['Białko']);

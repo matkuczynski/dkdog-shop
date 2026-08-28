@@ -55,6 +55,16 @@ export const toneBand: Record<Tone, { bg: string; text: string; subtext: string 
     terra: { bg: 'bg-terra-600 group-hover:bg-[#8f4c34]', text: 'text-on-accent', subtext: 'text-on-accent/90' },
 };
 
+/** Soft tint chip background per tone (labels/chips on the product page). */
+export const toneChip: Record<Tone, string> = {
+    rose: 'bg-rose-100',
+    sage: 'bg-sage-100',
+    powder: 'bg-powder-100',
+    ochre: 'bg-ochre-100',
+    slate: 'bg-slate-100',
+    terra: 'bg-terra-100',
+};
+
 export const toneDot: Record<string, string> = {
     pies: 'bg-terra-500',
     kot: 'bg-slate-500',

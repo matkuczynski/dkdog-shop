@@ -47,6 +47,7 @@ class ProductController extends Controller
                 'stock' => $product->stock,
                 'description' => $product->description,
                 'pricePer100g' => $this->pricePer100g($product),
+                'meat' => $product->meat ? ['value' => $product->meat, 'label' => $product->meatLabel()] : null,
                 'category' => [
                     'name' => $product->category->name,
                     'key' => str($product->category->slug)->after('-')->toString(),
